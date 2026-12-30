@@ -45,7 +45,6 @@ import java.util.List;
 public class DataSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
-    public static final String DEMO_PASSWORD = "Hospital@123";
 
     private final HmsProperties properties;
     private final RoleRepository roles;
@@ -71,11 +70,15 @@ public class DataSeeder implements ApplicationRunner {
         if (users.count() > 0) {
             return;
         }
+        String password = properties.seed().demoPassword();
+        if (password == null || password.length() < 8) {
+            throw new IllegalStateException("HMS_DEMO_PASSWORD must have at least 8 characters");
+        }
         tx.executeWithoutResult(s -> seedCore());
         if (properties.seed().demoData()) {
             seedDemo();
         }
-        log.info("Seeded demo data. Demo accounts use the password documented in README.md");
+        log.info("Seeded demo data. Demo accounts use HMS_DEMO_PASSWORD, or the password in README.md if it is not set");
     }
 
     private void seedRoles() {
@@ -99,7 +102,7 @@ public class DataSeeder implements ApplicationRunner {
     private User user(String username, String fullName, RoleName role, String email) {
         User u = new User();
         u.setUsername(username);
-        u.setPasswordHash(encoder.encode(DEMO_PASSWORD));
+        u.setPasswordHash(encoder.encode(properties.seed().demoPassword()));
         u.setFullName(fullName);
         u.setEmail(email);
         u.setRole(roles.findByName(role).orElseThrow());

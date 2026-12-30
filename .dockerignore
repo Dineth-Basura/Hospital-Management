@@ -1,0 +1,10 @@
+**/build
+**/target
+**/.dart_tool
+**/uploads
+**/*.local.properties
+backend/src/main/resources/static
+mobile_app
+backups
+.git
+.idea

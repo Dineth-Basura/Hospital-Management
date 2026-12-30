@@ -445,3 +445,25 @@ holds the encrypted patient documents.
   - below 600 px tables become cards and forms open full screen
 
   Animations follow the operating system's "reduce motion" setting.
+
+## 9. Put it online (Render + TiDB Cloud)
+
+`Dockerfile` builds the website and the server into one image, and `render.yaml` tells Render how to run it. The
+database is TiDB Cloud Starter, which is MySQL-compatible.
+
+In Render choose **New > Blueprint**, pick this repository and fill in:
+
+| Setting | Value |
+|---|---|
+| `HMS_DB_HOST` | the host from TiDB Cloud (Connect) |
+| `HMS_DB_USERNAME` | the user name from TiDB Cloud, with its prefix |
+| `HMS_DB_PASSWORD` | the password generated in TiDB Cloud |
+| `HMS_DEMO_PASSWORD` | a new password for all the demo accounts, at least 8 characters |
+
+Render creates the login key and the data key itself. Never change `HMS_DATA_KEY` afterwards: encrypted patient data
+could no longer be read.
+
+On Render's free plan the site sleeps after 15 minutes without visitors, and **uploaded files (slips, documents) are
+lost** whenever it sleeps or restarts. Real use needs a paid instance with a disk, and `HMS_UPLOAD_DIR` pointing to it.
+Google sign-in needs the new address under Authorised JavaScript origins. The PayHere (`HMS_PAYHERE_SECRET`) and Gemini
+(`HMS_GEMINI_API_KEY`) keys are added under Environment in Render.

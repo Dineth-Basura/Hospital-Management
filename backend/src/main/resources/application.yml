@@ -140,6 +140,8 @@ hms:
   seed:
     enabled: ${HMS_SEED:true}
     demo-data: ${HMS_DEMO_DATA:true}
+    # First password of the demo accounts, used only when they are created on an empty database.
+    demo-password: ${HMS_DEMO_PASSWORD:Hospital@123}
 
 logging:
   level:

@@ -1,0 +1,24 @@
+# Render (render.com) reads this file and sets the server up. The values marked "sync: false" are asked for on the
+# setup page; the two keys are generated there and never stored in this repository.
+services:
+  - type: web
+    name: medicare-hms
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/public/mobile-app
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: cloud
+      - key: HMS_JWT_SECRET
+        generateValue: true
+      - key: HMS_DATA_KEY
+        generateValue: true
+      - key: HMS_DB_HOST
+        sync: false
+      - key: HMS_DB_USERNAME
+        sync: false
+      - key: HMS_DB_PASSWORD
+        sync: false
+      - key: HMS_DEMO_PASSWORD
+        sync: false

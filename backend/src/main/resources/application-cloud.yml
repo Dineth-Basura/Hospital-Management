@@ -1,0 +1,27 @@
+# Settings for a hosted server (SPRING_PROFILES_ACTIVE=cloud, see render.yaml). There are no default secrets here on
+# purpose: the server refuses to start while one is missing.
+server:
+  port: ${PORT:8080}
+  # The host's proxy ends HTTPS and passes the visitor's address on.
+  forward-headers-strategy: native
+
+spring:
+  datasource:
+    url: jdbc:mysql://${HMS_DB_HOST}:${HMS_DB_PORT:4000}/${HMS_DB_NAME:hms_db}?createDatabaseIfNotExist=true&sslMode=${HMS_DB_SSL:VERIFY_IDENTITY}&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${HMS_DB_USERNAME}
+    password: ${HMS_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 1
+      # The hosted database closes idle connections after 340 seconds.
+      max-lifetime: 300000
+      idle-timeout: 240000
+
+hms:
+  security:
+    jwt-secret: ${HMS_JWT_SECRET}
+    data-encryption-key: ${HMS_DATA_KEY}
+  payments:
+    app-url: ${HMS_APP_URL:${RENDER_EXTERNAL_URL}}
+  seed:
+    demo-password: ${HMS_DEMO_PASSWORD}

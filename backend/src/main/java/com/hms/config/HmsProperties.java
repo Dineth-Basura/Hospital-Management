@@ -15,7 +15,7 @@ public record HmsProperties(Security security, Storage storage, Seed seed, Lab l
     public record Storage(String uploadDir) {
     }
 
-    public record Seed(boolean enabled, boolean demoData) {
+    public record Seed(boolean enabled, boolean demoData, String demoPassword) {
     }
 
     /** Where and when patients give samples; shown in the patient portal. */
