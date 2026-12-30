@@ -26,3 +26,5 @@ hms:
     app-url: ${HMS_APP_URL:${RENDER_EXTERNAL_URL:https://${RAILWAY_PUBLIC_DOMAIN:localhost}}}
   seed:
     demo-password: ${HMS_DEMO_PASSWORD}
+  mobile-app:
+    url: ${HMS_ANDROID_APP_URL:https://github.com/Dineth-Basura/Hospital-Management/raw/android-app/MediCare-HMS.apk}

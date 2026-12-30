@@ -19,7 +19,7 @@ class MobileAppControllerTest {
     @Test
     void sendsTheAppAsADownload() throws IOException {
         Path apk = Files.write(dir.resolve("built.apk"), new byte[]{'P', 'K', 3, 4});
-        var controller = new MobileAppController(apk.toString());
+        var controller = new MobileAppController(apk.toString(), "https://example.org/other.apk");
 
         assertThat(controller.info()).isEqualTo(new MobileAppController.MobileAppInfo(true, 4));
         var response = controller.download();
@@ -29,9 +29,19 @@ class MobileAppControllerTest {
     }
 
     @Test
+    void sendsPeopleToTheAddressWhenTheServerHasNoFile() throws IOException {
+        var controller = new MobileAppController(dir.resolve("none.apk").toString(), "https://example.org/app.apk");
+
+        assertThat(controller.info().available()).isTrue();
+        var response = controller.download();
+        assertThat(response.getStatusCode().value()).isEqualTo(302);
+        assertThat(response.getHeaders().getLocation()).hasToString("https://example.org/app.apk");
+    }
+
+    @Test
     void saysSoWhenThereIsNoApp() throws IOException {
         for (String missing : new String[]{"", dir.resolve("none.apk").toString(), dir.toString()}) {
-            var controller = new MobileAppController(missing);
+            var controller = new MobileAppController(missing, "");
             assertThat(controller.info().available()).isFalse();
             assertThatThrownBy(controller::download).isInstanceOf(ResponseStatusException.class);
         }

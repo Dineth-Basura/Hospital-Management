@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
  * The Android app, downloaded from the home page. Only the one file named in the settings is ever sent, and it is
- * read at each request, so a newly built app is offered without restarting the server.
+ * read at each request, so a newly built app is offered without restarting the server. A hosted server has no such
+ * file: there the download goes to the address in the settings.
  */
 @RestController
 @RequestMapping("/api/public/mobile-app")
@@ -29,22 +31,28 @@ public class MobileAppController {
     static final MediaType APK = MediaType.parseMediaType("application/vnd.android.package-archive");
 
     private final Path apk;
+    private final URI url;
 
-    public MobileAppController(@Value("${hms.mobile-app.apk:}") String apk) {
+    public MobileAppController(@Value("${hms.mobile-app.apk:}") String apk,
+                               @Value("${hms.mobile-app.url:}") String url) {
+        this.url = url.isBlank() ? null : URI.create(url.trim());
         this.apk = apk.isBlank() ? null : Path.of(apk.trim()).toAbsolutePath().normalize();
     }
 
-    /** Whether there is an app to download; the home page shows its button only then. */
+    /** Whether there is an app to download; the home page shows its button only then. Size 0 means not known. */
     public record MobileAppInfo(boolean available, long sizeBytes) {
     }
 
     @GetMapping
     public MobileAppInfo info() throws IOException {
-        return present() ? new MobileAppInfo(true, Files.size(apk)) : new MobileAppInfo(false, 0);
+        return present() ? new MobileAppInfo(true, Files.size(apk)) : new MobileAppInfo(url != null, 0);
     }
 
     @GetMapping("/download")
     public ResponseEntity<Resource> download() throws IOException {
+        if (!present() && url != null) {
+            return ResponseEntity.status(HttpStatus.FOUND).location(url).build();
+        }
         if (!present()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "The Android app is not available for download at the moment.");

@@ -126,6 +126,8 @@ hms:
     # The Android app offered on the home page ("Download Android app"). Relative to the backend folder. The button is
     # hidden while the file does not exist.
     apk: ${HMS_ANDROID_APK:../../HMS_Mobile_App/MediCare-HMS.apk}
+    # Where the app is published, used when the file above does not exist (a hosted server).
+    url: ${HMS_ANDROID_APP_URL:}
   registration:
     # Public staff self-registration (with admin approval). Off: staff accounts are created by an administrator
     # under Users -> Create user. Patient self-registration is always available.
