@@ -1,0 +1,151 @@
+server:
+  port: 8080
+  compression:
+    # Gzip the web app's JavaScript and WebAssembly: roughly a third of the download.
+    enabled: true
+    mime-types: text/html,text/css,text/plain,application/javascript,text/javascript,application/json,application/wasm,image/svg+xml
+    min-response-size: 2048
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: hms-backend
+  config:
+    # Local settings that must not be shared (PayHere and Gemini keys). The backend folder is the working
+    # directory for IntelliJ's "HMS Server" and RUN-HMS.bat; the second entry covers starting from the project root.
+    import: "optional:file:./config/payhere.local.properties,optional:file:./backend/config/payhere.local.properties,optional:file:./config/gemini.local.properties,optional:file:./backend/config/gemini.local.properties"
+  datasource:
+    url: ${HMS_DB_URL:jdbc:mysql://localhost:3306/hms_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${HMS_DB_USERNAME:root}
+    password: ${HMS_DB_PASSWORD:password}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  jackson:
+    time-zone: UTC
+
+hms:
+  security:
+    # CHANGE BOTH SECRETS FOR PRODUCTION (set the environment variables instead of editing this file).
+    # jwt-secret: at least 32 bytes, Base64 encoded. data-encryption-key: exactly 32 bytes (AES-256), Base64 encoded.
+    jwt-secret: ${HMS_JWT_SECRET:ZGV2LW9ubHktand0LXNlY3JldC1jaGFuZ2UtbWUtZm9yLXByb2R1Y3Rpb24tMjAyNg==}
+    data-encryption-key: ${HMS_DATA_KEY:ZGV2LW9ubHktYWVzLWtleS1jaGFuZ2UtbWUtMzJieXQ=}
+    access-token-minutes: 15
+    refresh-token-hours: 12
+    session-idle-minutes: 30
+    max-failed-attempts: 5
+    lockout-minutes: 15
+    # Only needed when the app is run separately in development (flutter run on port 5000). In normal use the
+    # app is served by this server on port 8080 (same origin), so CORS is not involved.
+    allowed-origins: ${HMS_ALLOWED_ORIGINS:http://localhost:5000,http://127.0.0.1:5000}
+  # Open http://localhost:8080 in the default browser when the server is ready (the IntelliJ run configuration
+  # turns this on; RUN-HMS.bat opens the browser itself).
+  open-browser: ${HMS_OPEN_BROWSER:false}
+  # "Sign in with Google" for patients. The client ID is public (every browser sees it) and the client secret is not
+  # used. Leave it empty (HMS_GOOGLE_CLIENT_ID=) to hide the button. The address the app is opened on must be listed
+  # under Authorised JavaScript origins of this client in the Google Cloud console.
+  google:
+    client-id: ${HMS_GOOGLE_CLIENT_ID:791883033792-43agb7tsdc019mj8virkotduo3ami45r.apps.googleusercontent.com}
+  # Online payments (PayHere). Patients pay the consultation fee before an online booking is confirmed and the lab
+  # fees before they can see their lab reports. Set HMS_PAYMENTS_ENABLED=false to switch the requirement off.
+  payments:
+    enabled: ${HMS_PAYMENTS_ENABLED:true}
+    hold-minutes: ${HMS_PAYMENTS_HOLD_MINUTES:15}
+    # Sandbox testing only: a "Simulate payment" button confirms a payment without PayHere reaching this computer.
+    dev-simulate: ${HMS_PAYMENTS_DEV_SIMULATE:${payhere.dev-simulate:false}}
+    # Address patients use (PayHere returns them here) and the address PayHere's servers can reach for the payment
+    # notification (a tunnel such as ngrok when running on your own computer; defaults to app-url).
+    app-url: ${HMS_APP_URL:http://localhost:8080}
+    public-url: ${HMS_PUBLIC_URL:${payhere.public-url:}}
+    # "Pay at reception": how long the booking is kept for the patient to come and pay.
+    cash-hold-hours: ${HMS_PAYMENTS_CASH_HOLD_HOURS:24}
+    # Shown to people who pay by bank transfer and upload the slip. Put the hospital's real account details here.
+    bank-details: ${HMS_PAYMENTS_BANK_DETAILS:Ask reception for the hospital's bank account details before you transfer.}
+  payhere:
+    merchant-id: ${HMS_PAYHERE_MERCHANT_ID:1239920}
+    # Never put the secret here: set HMS_PAYHERE_SECRET or paste it into backend/config/payhere.local.properties.
+    merchant-secret: ${HMS_PAYHERE_SECRET:${payhere.merchant-secret:}}
+    sandbox: ${HMS_PAYHERE_SANDBOX:true}
+    # Optional PayHere API key (PayHere > Settings > API Keys). With it the server asks PayHere itself whether a
+    # payment was made, so payments are confirmed even when the notification cannot reach this computer.
+    app-id: ${HMS_PAYHERE_APP_ID:${payhere.app-id:}}
+    app-secret: ${HMS_PAYHERE_APP_SECRET:${payhere.app-secret:}}
+  appointments:
+    # A booking request the doctor has not answered within this many hours is shown to reception.
+    approval-hours: ${HMS_APPROVAL_HOURS:24}
+  donations:
+    purposes: ${HMS_DONATION_PURPOSES:General fund,Equipment,Patient care fund}
+    min-amount: ${HMS_DONATION_MIN:100}
+  # AI assistant (Google Gemini). Off until a key is set. Never put the key here: set HMS_GEMINI_API_KEY or paste it
+  # into backend/config/gemini.local.properties.
+  ai:
+    enabled: ${HMS_AI_ENABLED:true}
+    api-key: ${HMS_GEMINI_API_KEY:${gemini.api-key:}}
+    model: ${HMS_AI_MODEL:${gemini.model:gemini-3.8-flash}}
+    base-url: ${HMS_AI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+    time-zone: ${HMS_AI_TIME_ZONE:Asia/Colombo}
+    # Questions allowed per staff member and per home page visitor (address), and for all visitors together per day.
+    staff-per-ten-minutes: 20
+    staff-per-day: 200
+    visitor-per-ten-minutes: 10
+    visitors-per-day: 500
+    # What the home page assistant knows about the hospital. Keep it up to date.
+    hospital-info: >-
+      MediCare General Hospital, 123 Hospital Road, Colombo. Phone and emergency line: +94 11 234 5678.
+      Emergency care is open 24 hours every day. Email: info@medicare.local.
+      Laboratory hours: Monday to Saturday 7:00 - 18:00, Sunday 8:00 - 12:00.
+      Booking: create a patient account on this website, sign in, choose a doctor and a free time, then pay the
+      consultation fee. The doctor confirms the booking and the patient sees the answer in the patient portal. If the
+      doctor cannot take it, the patient can book another time and the payment goes to the refund list. Reception can also book.
+      Ways to pay: online with PayHere, cash at reception, or bank transfer with a photo of the slip. Reception checks
+      cash and slips.
+      Lab reports: patients open them in the patient portal after paying the lab fee.
+      Donations: press Donate on the home page. No account is needed. From LKR 100, online, in cash at reception or by bank slip, also anonymously.
+  web:
+    # Folder holding the Flutter release build (frontend/build/web). Served at http://localhost:8080/.
+    # If it is missing, the copy embedded in the server (src/main/resources/static) is served instead.
+    dir: ${HMS_WEB_DIR:../frontend/build/web}
+  mobile-app:
+    # The Android app offered on the home page ("Download Android app"). Relative to the backend folder. The button is
+    # hidden while the file does not exist.
+    apk: ${HMS_ANDROID_APK:../../HMS_Mobile_App/MediCare-HMS.apk}
+  registration:
+    # Public staff self-registration (with admin approval). Off: staff accounts are created by an administrator
+    # under Users -> Create user. Patient self-registration is always available.
+    staff-signup-enabled: ${HMS_STAFF_SIGNUP:false}
+  storage:
+    upload-dir: ${HMS_UPLOAD_DIR:./uploads}
+  lab:
+    # Shown to patients under "My lab tests" so they know where to give their sample.
+    location: ${HMS_LAB_LOCATION:Laboratory, Ground floor, Block B (next to the pharmacy)}
+    hours: ${HMS_LAB_HOURS:Monday to Saturday 7:00 - 18:00, Sunday 8:00 - 12:00}
+    instructions: ${HMS_LAB_INSTRUCTIONS:Bring your patient number. Fasting tests (e.g. fasting blood sugar, lipid profile) need 8-12 hours without food; water is fine.}
+  seed:
+    enabled: ${HMS_SEED:true}
+    demo-data: ${HMS_DEMO_DATA:true}
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN
+    # Hides Hibernate's long stack trace when MySQL can't be reached at start-up; the server prints one clear
+    # message instead (DatabaseFailureAnalyzer). SQL errors are still logged by org.hibernate.orm.jdbc.error.
+    org.hibernate.orm.jdbc: ERROR
+    org.hibernate.orm.jdbc.error: WARN

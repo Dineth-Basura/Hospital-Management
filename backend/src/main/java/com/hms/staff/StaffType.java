@@ -1,0 +1,5 @@
+package com.hms.staff;
+
+public enum StaffType {
+    DOCTOR, NURSE, RECEPTIONIST, LAB_STAFF, PHARMACIST, ACCOUNTANT, ADMINISTRATOR, SUPPORT
+}

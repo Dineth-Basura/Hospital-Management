@@ -1,0 +1,15 @@
+<component name="ProjectRunConfigurationManager">
+  <!-- One click: starts the whole system (API + web app) on http://localhost:8080 and opens the browser.
+       Application type, so it works in IntelliJ IDEA Community and Ultimate. Needs MySQL running. -->
+  <configuration default="false" name="HMS Server" type="Application" factoryName="Application" singleton="true">
+    <envs>
+      <env name="HMS_OPEN_BROWSER" value="true" />
+    </envs>
+    <option name="MAIN_CLASS_NAME" value="com.hms.HmsApplication" />
+    <module name="hms-backend" />
+    <option name="WORKING_DIRECTORY" value="$MODULE_WORKING_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -1,0 +1,20 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - web/**
+    - windows/**
+    - ios/**
+  errors:
+    # Flutter 3.47+ moved Material to package:material_ui, but table_calendar, printing and fl_chart
+    # still build on package:flutter/material.dart. The app stays on flutter/material so all widgets
+    # share one Material implementation; revisit once those packages migrate.
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    prefer_single_quotes: true
+    always_declare_return_types: true
+    avoid_print: true

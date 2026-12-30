@@ -1,0 +1,22 @@
+backend/target/
+backend/uploads/
+frontend/build/
+frontend/.dart_tool/
+backups/
+*.iml
+.idea/
+
+# Local secrets (PayHere merchant secret)
+backend/config/*.local.properties
+
+# The built website embedded in the server (BUILD-HMS.bat makes it) and the built Android app
+backend/src/main/resources/static/
+*.apk
+*.aab
+
+# Never publish
+*.local.properties
+.env
+*.jks
+*.keystore
+*.sql.gz
