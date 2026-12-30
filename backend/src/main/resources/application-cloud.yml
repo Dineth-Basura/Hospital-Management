@@ -1,4 +1,4 @@
-# Settings for a hosted server (SPRING_PROFILES_ACTIVE=cloud, see render.yaml). There are no default secrets here on
+# Settings for a hosted server (SPRING_PROFILES_ACTIVE=cloud). There are no default secrets here on
 # purpose: the server refuses to start while one is missing.
 server:
   port: ${PORT:8080}
@@ -12,7 +12,7 @@ spring:
     password: ${HMS_DB_PASSWORD}
     hikari:
       maximum-pool-size: 8
-      minimum-idle: 1
+      minimum-idle: 0
       # The hosted database closes idle connections after 340 seconds.
       max-lifetime: 300000
       idle-timeout: 240000
@@ -22,6 +22,7 @@ hms:
     jwt-secret: ${HMS_JWT_SECRET}
     data-encryption-key: ${HMS_DATA_KEY}
   payments:
-    app-url: ${HMS_APP_URL:${RENDER_EXTERNAL_URL}}
+    # Render and Railway each announce the site's address in their own variable.
+    app-url: ${HMS_APP_URL:${RENDER_EXTERNAL_URL:https://${RAILWAY_PUBLIC_DOMAIN:localhost}}}
   seed:
     demo-password: ${HMS_DEMO_PASSWORD}

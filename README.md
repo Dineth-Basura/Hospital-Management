@@ -467,3 +467,7 @@ On Render's free plan the site sleeps after 15 minutes without visitors, and **u
 lost** whenever it sleeps or restarts. Real use needs a paid instance with a disk, and `HMS_UPLOAD_DIR` pointing to it.
 Google sign-in needs the new address under Authorised JavaScript origins. The PayHere (`HMS_PAYHERE_SECRET`) and Gemini
 (`HMS_GEMINI_API_KEY`) keys are added under Environment in Render.
+
+**Railway** (railway.com) works too, and its free plan needs no card: New Project > GitHub repository, add the settings
+above plus `SPRING_PROFILES_ACTIVE=cloud`, `HMS_JWT_SECRET` and `HMS_DATA_KEY` (each 32 random bytes in Base64) under
+Variables, then Settings > Networking > Generate Domain, and redeploy so the server learns its address.
